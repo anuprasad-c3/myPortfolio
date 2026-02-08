@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anuprasad P | Full Stack Developer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#a855f7',
+                        accent: '#ec4899',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #6366f1;
+            box-shadow: 0 0 20px #6366f1;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(99, 102, 241, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-outline.hover {
+            width: 80px;
+            height: 80px;
+            background: rgba(99, 102, 241, 0.1);
+            border-color: #6366f1;
+            backdrop-filter: blur(4px);
+        }
+
+        .cursor-outline.click {
+            width: 30px;
+            height: 30px;
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Canvas positioning */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typing Effect */
+        .typing-text::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Skill Bars */
+        .skill-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            border-radius: 2px;
+            width: 0;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .animate-float-delayed {
+            animation: float 6s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        /* Magnetic Button */
+        .magnetic-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 40px;
+            background: transparent;
+            border: 2px solid #6366f1;
+            color: #6366f1;
+            font-weight: 600;
+            border-radius: 100px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: -1;
+        }
+
+        .magnetic-btn:hover {
+            color: white;
+            border-color: transparent;
+            transform: scale(1.05);
+        }
+
+        .magnetic-btn:hover::before {
+            transform: translateY(0);
+        }
+
+        /* Project Cards */
+        .project-showcase {
+            perspective: 1000px;
+        }
+
+        .project-card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .project-card-3d:hover {
+            transform: rotateY(5deg) rotateX(5deg) scale(1.05);
+        }
+
+        /* Code Window */
+        .code-window {
+            background: #1e1e2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-header {
+            background: #181825;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-content {
+            padding: 20px;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #cdd6f4;
+        }
+
+        .code-keyword { color: #f38ba8; }
+        .code-function { color: #89b4fa; }
+        .code-string { color: #a6e3a1; }
+        .code-comment { color: #6c7086; }
+
+        /* Stats Counter */
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scroll Progress */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+            z-index: 10000;
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+
+        /* Navigation */
+        .nav-scrolled {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Interactive Particles on Hover */
+        .particle-text {
+            position: relative;
+            display: inline-block;
+        }
+
+        .particle-text span {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .particle-text:hover span {
+            animation: letter-bounce 0.5s ease;
+        }
+
+        @keyframes letter-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Responsive cursor hide on touch */
+        @media (pointer: coarse) {
+            .cursor-dot, .cursor-outline {
+                display: none;
+            }
+            body {
+                cursor: auto;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary selection:text-white">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress"></div>
+
+    <!-- 3D Background Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 py-6" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between">
+                <div class="flex-shrink-0 cursor-pointer magnetic-element" onclick="window.scrollTo(0,0)">
+                    <span class="text-2xl font-bold font-mono tracking-tighter text-white">
+                        AP<span class="text-primary">.</span>
+                    </span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#about" class="magnetic-element hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">About</a>
+                        <a href="#skills" class="magnetic-element hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Skills</a>
+                        <a href="#projects" class="magnetic-element hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Projects</a>
+                        <a href="#experience" class="magnetic-element hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Experience</a>
+                        <a href="#contact" class="magnetic-btn magnetic-element text-sm">Let's Talk</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white magnetic-element" id="mobile-menu-btn">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden glass absolute w-full border-b border-gray-800" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">About</a>
+                <a href="#skills" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Skills</a>
+                <a href="#projects" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Projects</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-primary">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div class="relative z-10 text-center px-4 max-w-6xl mx-auto">
+            <div class="mb-6 reveal">
+                <span class="inline-block px-4 py-2 rounded-full glass text-primary text-sm font-mono border border-primary/20">
+                    <i class="fas fa-circle text-xs mr-2 animate-pulse"></i>
+                    Available for freelance work
+                </span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight mb-6 reveal" style="transition-delay: 100ms;">
+                <span class="block text-white mb-2">Hi, I'm</span>
+                <span class="particle-text text-gradient" id="name-text">Anuprasad P</span>
+            </h1>
+            
+            <div class="h-16 md:h-20 mb-8 reveal" style="transition-delay: 200ms;">
+                <span class="text-2xl md:text-4xl text-gray-400 font-light">
+                    I build <span class="text-white font-semibold typing-text" id="typing-text"></span>
+                </span>
+            </div>
+            
+            <p class="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-gray-400 mb-10 reveal" style="transition-delay: 300ms;">
+                Full Stack Developer specializing in building exceptional digital experiences. 
+                Currently focused on <span class="text-primary">Django</span> & <span class="text-secondary">React</span> ecosystems.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center reveal" style="transition-delay: 400ms;">
+                <a href="#projects" class="magnetic-btn magnetic-element">
+                    <span>View My Work</span>
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+                <a href="#contact" class="px-8 py-4 border border-gray-600 text-white font-bold rounded-full hover:border-primary hover:text-primary transition-all magnetic-element">
+                    Contact Me
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-8 max-w-2xl mx-auto mt-16 reveal" style="transition-delay: 500ms;">
+                <div class="text-center">
+                    <div class="stat-number" data-target="3">0</div>
+                    <p class="text-gray-400 text-sm mt-2">Years Experience</p>
+                </div>
+                <div class="text-center">
+                    <div class="stat-number" data-target="15">0</div>
+                    <p class="text-gray-400 text-sm mt-2">Projects Completed</p>
+                </div>
+                <div class="text-center">
+                    <div class="stat-number" data-target="5">0</div>
+                    <p class="text-gray-400 text-sm mt-2">Happy Clients</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="absolute top-32 left-10 w-20 h-20 rounded-lg bg-primary/20 blur-xl animate-float magnetic-element"></div>
+        <div class="absolute bottom-40 right-20 w-32 h-32 rounded-full bg-secondary/20 blur-xl animate-float-delayed magnetic-element"></div>
+        <div class="absolute top-1/2 right-10 w-16 h-16 rounded-lg bg-accent/20 blur-xl animate-float magnetic-element" style="animation-delay: 4s;"></div>
+    </section>
+
+    <!-- About Section with Code Window -->
+    <section id="about" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <p class="text-primary font-mono mb-4">01. About Me</p>
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                        Crafting digital solutions with <span class="text-gradient">clean code</span>
+                    </h2>
+                    <div class="space-y-4 text-gray-400 text-lg leading-relaxed mb-8">
+                        <p>
+                            Hello! I'm Anuprasad, a passionate developer from <span class="text-white">Palakkad, Kerala</span>. 
+                            My journey in web development started during my BCA at Calicut University.
+                        </p>
+                        <p>
+                            I specialize in building responsive, user-friendly applications that solve real problems. 
+                            My internship at <span class="text-primary">Sinet Educations</span> taught me the importance 
+                            of writing maintainable code and collaborating effectively.
+                        </p>
+                    </div>
+                    
+                    <!-- Skills with Progress Bars -->
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-white font-medium">Frontend (React, HTML, CSS, JS)</span>
+                                <span class="text-primary">90%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="90"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-white font-medium">Backend (Django, Python)</span>
+                                <span class="text-secondary">85%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="85"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-white font-medium">Database (MySQL)</span>
+                                <span class="text-accent">80%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="80"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Code Window -->
+                <div class="reveal delay-200">
+                    <div class="code-window magnetic-element">
+                        <div class="code-header">
+                            <div class="code-dot bg-red-500"></div>
+                            <div class="code-dot bg-yellow-500"></div>
+                            <div class="code-dot bg-green-500"></div>
+                            <span class="ml-4 text-gray-400 text-sm">about.py</span>
+                        </div>
+                        <div class="code-content">
+                            <div class="code-comment"># About Anuprasad P</div>
+                            <div><span class="code-keyword">class</span> <span class="code-function">Developer</span>:</div>
+                            <div class="pl-4"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-keyword">self</span>):</div>
+                            <div class="pl-8"><span class="code-keyword">self</span>.name = <span class="code-string">"Anuprasad P"</span></div>
+                            <div class="pl-8"><span class="code-keyword">self</span>.location = <span class="code-string">"Palakkad, Kerala"</span></div>
+                            <div class="pl-8"><span class="code-keyword">self</span>.education = <span class="code-string">"MCA - APJ Abdul Kalam University"</span></div>
+                            <div class="pl-8"><span class="code-keyword">self</span>.passion = <span class="code-string">"Building awesome web apps"</span></div>
+                            <div class="pl-4"></div>
+                            <div class="pl-4"><span class="code-keyword">def</span> <span class="code-function">get_skills</span>(<span class="code-keyword">self</span>):</div>
+                            <div class="pl-8"><span class="code-keyword">return</span> [</div>
+                            <div class="pl-12"><span class="code-string">"Python"</span>, <span class="code-string">"Django"</span>,</div>
+                            <div class="pl-12"><span class="code-string">"React"</span>, <span class="code-string">"JavaScript"</span>,</div>
+                            <div class="pl-12"><span class="code-string">"HTML/CSS"</span>, <span class="code-string">"MySQL"</span></div>
+                            <div class="pl-8">]</div>
+                            <div class="pl-4"></div>
+                            <div class="pl-4"><span class="code-keyword">def</span> <span class="code-function">say_hi</span>(<span class="code-keyword">self</span>):</div>
+                            <div class="pl-8"><span class="code-keyword">print</span>(<span class="code-string">"Let's build something amazing!"</span>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Showcase -->
+    <section id="projects" class="py-24 bg-dark/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <p class="text-primary font-mono mb-4">02. Some Things I've Built</p>
+                <h2 class="text-4xl md:text-5xl font-bold">Featured Projects</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 project-showcase">
+                <!-- Project 1 -->
+                <div class="glass glass-card rounded-2xl overflow-hidden project-card-3d magnetic-element reveal">
+                    <div class="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 relative overflow-hidden group">
+                       <img src="img/pic1.png" alt="">
+                        <!-- <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-shopping-cart text-6xl text-white/20 group-hover:scale-110 transition-transform duration-500"></i>
+                        </div> -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white">E-Commerce Platform</h3>
+                            <div class="flex gap-3">
+                                <a href="#" class="text-gray-400 hover:text-primary transition-colors"><i class="fab fa-github"></i></a>
+                                <a href="#" class="text-gray-400 hover:text-primary transition-colors"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Full-stack Django e-commerce solution with payment integration, cart management, and admin dashboard.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full">Django</span>
+                            <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full">React</span>
+                            <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full">MySQL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="glass glass-card rounded-2xl overflow-hidden project-card-3d magnetic-element reveal" style="transition-delay: 100ms;">
+                    <div class="h-48 bg-gradient-to-br from-secondary/20 to-accent/20 relative overflow-hidden group">
+                        <img src="img/pic2.png" alt="">
+                        <!-- <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-6xl text-white/20 group-hover:scale-110 transition-transform duration-500"></i>
+                        </div> -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white">Analytics Dashboard</h3>
+                            <div class="flex gap-3">
+                                <a href="#" class="text-gray-400 hover:text-secondary transition-colors"><i class="fab fa-github"></i></a>
+                                <a href="#" class="text-gray-400 hover:text-secondary transition-colors"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Real-time data visualization platform with interactive charts, user authentication, and export features.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full">Python</span>
+                            <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full">D3.js</span>
+                            <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full">REST API</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="glass glass-card rounded-2xl overflow-hidden project-card-3d magnetic-element reveal" style="transition-delay: 200ms;">
+                    <div class="h-48 bg-gradient-to-br from-accent/20 to-primary/20 relative overflow-hidden group">
+                        <img src="img/pic3.png" alt="">
+                        <!-- <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-tasks text-6xl text-white/20 group-hover:scale-110 transition-transform duration-500"></i>
+                        </div> -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white">Task Manager Pro</h3>
+                            <div class="flex gap-3">
+                                <a href="#" class="text-gray-400 hover:text-accent transition-colors"><i class="fab fa-github"></i></a>
+                                <a href="#" class="text-gray-400 hover:text-accent transition-colors"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Collaborative task management application with real-time updates, drag-and-drop interface, and team features.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full">JavaScript</span>
+                            <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full">HTML5</span>
+                            <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full">CSS3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-24">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-16 reveal">
+                <p class="text-primary font-mono mb-4">03. Education & Experience</p>
+                <h2 class="text-4xl md:text-5xl font-bold">My Journey</h2>
+            </div>
+
+            <div class="space-y-8">
+                <div class="glass glass-card p-8 rounded-2xl magnetic-element reveal">
+                    <div class="flex flex-col md:flex-row justify-between md:items-center mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Master of Computer Application (MCA)</h3>
+                            <p class="text-secondary text-lg mt-1">APJ Abdul Kalam University</p>
+                        </div>
+                        <span class="text-gray-400 font-mono mt-2 md:mt-0 bg-white/5 px-4 py-2 rounded-full text-sm">Jun 2025 - 2027(Ongoing)</span>
+                    </div>
+                    <p class="text-gray-400">Relevant coursework in Structural Design, Project Management, and Software Engineering.</p>
+                </div>
+
+                <!-- Job 1 -->
+                <div class="glass glass-card p-8 rounded-2xl magnetic-element reveal">
+                    <div class="flex flex-col md:flex-row justify-between md:items-center mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2">Web Development Intern</h3>
+                            <p class="text-primary text-lg">Sinet Educations</p>
+                        </div>
+                        <span class="text-gray-400 font-mono mt-2 md:mt-0 bg-white/5 px-4 py-2 rounded-full text-sm">Sep 2024 - 2025</span>
+                    </div>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-caret-right text-primary mt-1.5 mr-3"></i>
+                            <span>Developed and maintained responsive websites using HTML, CSS, JavaScript, and Django framework</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-caret-right text-primary mt-1.5 mr-3"></i>
+                            <span>Collaborated with cross-functional teams to deliver client projects on strict deadlines</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-caret-right text-primary mt-1.5 mr-3"></i>
+                            <span>Implemented RESTful APIs and database optimizations for improved performance</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-trophy text-yellow-500 mt-1.5 mr-3"></i>
+                            <span class="text-yellow-100/80 font-medium">Awarded "Python Django" recognition for outstanding project contribution</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Education -->
+                <div class="glass glass-card p-8 rounded-2xl magnetic-element reveal">
+                    <div class="flex flex-col md:flex-row justify-between md:items-center mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Bachelor of Computer Application (BCA)</h3>
+                            <p class="text-secondary text-lg mt-1">Calicut University</p>
+                        </div>
+                        <span class="text-gray-400 font-mono mt-2 md:mt-0 bg-white/5 px-4 py-2 rounded-full text-sm">Jun 2022 - Apr 2025</span>
+                    </div>
+                    <p class="text-gray-400">Relevant coursework in Structural Design, Project Management, and Software Engineering.</p>
+                </div>
+
+                <div class="glass glass-card p-8 rounded-2xl magnetic-element reveal">
+                    <div class="flex flex-col md:flex-row justify-between md:items-center mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Higher-Secondary (12th)</h3>
+                            <p class="text-accent text-lg mt-1">GHSS Edathanattukara</p>
+                        </div>
+                        <span class="text-gray-400 font-mono mt-2 md:mt-0 bg-white/5 px-4 py-2 rounded-full text-sm">Jun 2019 - Mar 2020</span>
+                    </div>
+                    <p class="text-gray-400">Kerala Board of Public Examination - Computer Science Stream</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Grid -->
+    <section id="skills" class="py-24 bg-dark/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <p class="text-primary font-mono mb-4">04. My Arsenal</p>
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Technologies I Use</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Constantly learning and adapting to new technologies to deliver the best solutions.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer">
+                    <i class="fab fa-python text-5xl text-yellow-400 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">Python</h4>
+                    <p class="text-gray-400 text-sm mt-2">Backend Development</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 50ms;">
+                    <i class="fab fa-react text-5xl text-blue-400 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">React</h4>
+                    <p class="text-gray-400 text-sm mt-2">Frontend Library</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 100ms;">
+                    <i class="fab fa-js text-5xl text-yellow-300 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">JavaScript</h4>
+                    <p class="text-gray-400 text-sm mt-2">Interactive Web</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 150ms;">
+                    <i class="fab fa-html5 text-5xl text-orange-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">HTML5</h4>
+                    <p class="text-gray-400 text-sm mt-2">Structure</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 200ms;">
+                    <i class="fab fa-css3-alt text-5xl text-blue-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">CSS3</h4>
+                    <p class="text-gray-400 text-sm mt-2">Styling</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 250ms;">
+                    <i class="fas fa-database text-5xl text-green-400 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">MySQL</h4>
+                    <p class="text-gray-400 text-sm mt-2">Database</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 300ms;">
+                    <i class="fab fa-git-alt text-5xl text-red-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">Git</h4>
+                    <p class="text-gray-400 text-sm mt-2">Version Control</p>
+                </div>
+                <div class="glass glass-card p-6 rounded-2xl text-center magnetic-element reveal group cursor-pointer" style="transition-delay: 350ms;">
+                    <i class="fas fa-server text-5xl text-purple-400 mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-bold text-lg">Django</h4>
+                    <p class="text-gray-400 text-sm mt-2">Web Framework</p>
+                </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <div class="glass p-6 rounded-xl flex items-center gap-4 magnetic-element hover:border-primary/50 transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+                        <i class="fab fa-free-code-camp text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Responsive Web Design</h4>
+                        <p class="text-sm text-gray-400">freeCodeCamp</p>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-xl flex items-center gap-4 magnetic-element hover:border-secondary/50 transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center text-secondary flex-shrink-0">
+                        <i class="fas fa-award text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Web Development Fundamentals</h4>
+                        <p class="text-sm text-gray-400">IBM</p>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-xl flex items-center gap-4 magnetic-element hover:border-accent/50 transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center text-accent flex-shrink-0">
+                        <i class="fab fa-react text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Frontend Development Libraries</h4>
+                        <p class="text-sm text-gray-400">freeCodeCamp</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <p class="text-primary font-mono mb-4 reveal">05. What's Next?</p>
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 reveal">Get In Touch</h2>
+            <p class="text-gray-400 text-lg mb-12 max-w-2xl mx-auto reveal">
+                I'm currently looking for new opportunities. Whether you have a question or just want to say hi, 
+                I'll try my best to get back to you!
+            </p>
+            
+            <div class="glass inline-block p-8 md:p-12 rounded-3xl reveal magnetic-element">
+                <a href="mailto:contact@anuprasad.dev" class="magnetic-btn text-lg mb-8 inline-flex">
+                    <span>Say Hello</span>
+                    <i class="fas fa-paper-plane ml-2"></i>
+                </a>
+                
+                <div class="flex justify-center gap-8 mt-8">
+                    <a href="https://github.com/anuprasad-c3" class="w-12 h-12 rounded-full glass flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 transition-all magnetic-element">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/anu-prasad-c3" class="w-12 h-12 rounded-full glass flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 transition-all magnetic-element">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-full glass flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 transition-all magnetic-element">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="https://www.instagram.com/_anu_p_r_a_s_a_d_c3/" class="w-12 h-12 rounded-full glass flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 transition-all magnetic-element">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-12 flex flex-col md:flex-row justify-center items-center gap-6 text-gray-400 reveal">
+                <a href="tel:+918943424098" class="hover:text-primary transition-colors flex items-center gap-2">
+                    <i class="fas fa-phone"></i>
+                    <span>+91 89434 24098</span>
+                </a>
+                <span class="hidden md:block">•</span>
+                <span class="flex items-center gap-2">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Palakkad, Kerala, India</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-gray-500 text-sm font-mono border-t border-white/5">
+        <p>Designed & Built with <i class="fas fa-heart text-primary mx-1"></i> by Anuprasad P</p>
+        <p class="mt-2">&copy; 2025 All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Cursor hover effects
+        document.querySelectorAll('.magnetic-element, a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+            el.addEventListener('mousedown', () => cursorOutline.classList.add('click'));
+            el.addEventListener('mouseup', () => cursorOutline.classList.remove('click'));
+        });
+
+        // Three.js Background with Connected Particles
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles
+            const particlesCount = 100;
+            const posArray = new Float32Array(particlesCount * 3);
+            const originalPositions = [];
+
+            for(let i = 0; i < particlesCount * 3; i += 3) {
+                const x = (Math.random() - 0.5) * 80;
+                const y = (Math.random() - 0.5) * 80;
+                const z = (Math.random() - 0.5) * 50;
+                
+                posArray[i] = x;
+                posArray[i + 1] = y;
+                posArray[i + 2] = z;
+                
+                originalPositions.push({ x, y, z });
+            }
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.15,
+                color: 0x6366f1,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Lines between particles
+            const linesMaterial = new THREE.LineBasicMaterial({
+                color: 0x6366f1,
+                transparent: true,
+                opacity: 0.15
+            });
+
+            // Mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - window.innerWidth / 2) * 0.05;
+                mouseY = (event.clientY - window.innerHeight / 2) * 0.05;
+            });
+
+            // Animation
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+
+                targetX += (mouseX - targetX) * 0.05;
+                targetY += (mouseY - targetY) * 0.05;
+
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.0005;
+                
+                particlesMesh.rotation.x += targetY * 0.001;
+                particlesMesh.rotation.y += targetX * 0.001;
+
+                // Wave effect
+                const positions = particlesGeometry.attributes.position.array;
+                for(let i = 0; i < particlesCount; i++) {
+                    const i3 = i * 3;
+                    positions[i3 + 1] = originalPositions[i].y + Math.sin(elapsedTime * 0.5 + originalPositions[i].x * 0.05) * 2;
+                }
+                particlesGeometry.attributes.position.needsUpdate = true;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // Typing Effect
+        const typingText = document.getElementById('typing-text');
+        const words = ['websites', 'applications', 'experiences', 'solutions'];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function type() {
+            const currentWord = words[wordIndex];
+            
+            if (isDeleting) {
+                typingText.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingText.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 50 : 100;
+
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+
+        // Scroll Animations
+        const initScrollAnimations = () => {
+            // Reveal elements
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        
+                        // Animate skill bars
+                        const skillBars = entry.target.querySelectorAll('.skill-progress');
+                        skillBars.forEach(bar => {
+                            const width = bar.getAttribute('data-width');
+                            bar.style.width = width + '%';
+                        });
+                        
+                        // Animate counters
+                        const counters = entry.target.querySelectorAll('.stat-number');
+                        counters.forEach(counter => {
+                            const target = parseInt(counter.getAttribute('data-target'));
+                            gsap.to(counter, {
+                                innerHTML: target,
+                                duration: 2,
+                                snap: { innerHTML: 1 },
+                                ease: "power2.out"
+                            });
+                        });
+                        
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        };
+
+        // Scroll Progress Bar
+        window.addEventListener('scroll', () => {
+            const scrollProgress = document.querySelector('.scroll-progress');
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = scrollTop / docHeight;
+            scrollProgress.style.transform = `scaleX(${scrollPercent})`;
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Magnetic Button Effect
+        document.querySelectorAll('.magnetic-element').forEach(elem => {
+            elem.addEventListener('mousemove', (e) => {
+                const rect = elem.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                elem.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            elem.addEventListener('mouseleave', () => {
+                elem.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // Particle text effect
+        const nameText = document.getElementById('name-text');
+        const text = nameText.textContent;
+        nameText.innerHTML = '';
+        
+        text.split('').forEach((char, i) => {
+            const span = document.createElement('span');
+            span.textContent = char === ' ' ? '\u00A0' : char;
+            span.style.animationDelay = `${i * 0.05}s`;
+            nameText.appendChild(span);
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            initScrollAnimations();
+            type();
+        });
+    </script>
+</body>
+</html>
